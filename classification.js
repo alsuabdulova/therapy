@@ -39,7 +39,8 @@ function filterClassifications(query){
     const variants=numbers.map(number=>{
       const [,name,overview]=lesson(number-1)
       const classification=chapterClassNotes[number]||overview
-      const content='<h4>'+name+'</h4><p>'+classification+'</p>'+
+      const stages = number === 27 ? book[number-1][1].find(([title]) => title === 'Стадии ХСН по клиническим рекомендациям РФ')[1] : ''
+      const content='<h4>'+name+'</h4><p>'+classification+'</p>'+stages+
         '<h4>Из чего состоит диагноз</h4>'+diagnosisComponents(number-1)+
         '<button onclick="openTheory('+(number-1)+')">Открыть тему в теории</button>'
       return content
