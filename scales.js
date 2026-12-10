@@ -20,5 +20,14 @@ add([24],'Блокады · ЭКГ-критерии',table(24),'При пров�
 add([18],'Перикардит · классические критерии',grid('Признак~Что искать|Боль~Плевритическая, уменьшается при наклоне вперёд|Аускультация~Шум трения перикарда|ЭКГ~Новая распространённая элевация ST или депрессия PR|ЭхоКГ~Новый или увеличившийся выпот'),'В классической схеме достаточно двух из четырёх признаков. СРБ поддерживает воспалительный характер. Оцените вовлечение миокарда и признаки тампонады.')
 add([17],'Lake Louise 2018 · МРТ при подозрении на миокардит',grid('Группа~Достаточно одного признака внутри группы|T2 · отёк~Повышение T2 при картировании или усиление сигнала на T2-взвешенных изображениях|T1 · повреждение ткани~Повышение нативного T1, увеличение внеклеточного объёма или неишемическое позднее контрастирование'),'По одному признаку каждой группы повышают специфичность в подходящем клиническом контексте. Изолированный признак менее специфичен. Учитывают локальные референсы МРТ.')
 function panel(s,open=false){return '<details class=scale '+(open?'open':'')+'><summary>'+s.title+'</summary>'+s.body.replaceAll('<table>','<div class=scroll><table>').replaceAll('</table>','</table></div>')+'<p><b>Как интерпретировать</b></p>'+s.note+(s.example?'<blockquote>'+s.example+'</blockquote>':'')+'<p>'+s.ids.map(n=>'<button onclick="chapter='+(n-1)+';start(5);scrollTo(0,0)">Глава '+n+'</button>').join(' ')+'</p></details>'}
-function atlas(){out.innerHTML='<h2>Шкалы и классификации</h2><p>Раскройте название, чтобы увидеть критерии, пороги и интерпретацию. Версии шкал могут различаться.</p><input placeholder="Поиск по названию, заболеванию или критерию" oninput="filterScale(this.value)"><div id=matches></div>';filterScale('')}
-function filterScale(v){let norm=x=>x.toLowerCase().replaceAll('₂','2').replace(/[^а-яёa-z0-9]/g,'');let a=scales.filter(s=>norm(JSON.stringify(s)).includes(norm(v))),b=lessons.filter(l=>norm(l.join(' ')).includes(norm(v)));matches.innerHTML=a.map((s,i)=>panel(s,i===0)).join('')+(b.length?'<h3>Классификации по заболеваниям</h3>'+b.map(l=>'<details><summary>'+l[1]+'</summary><p>'+l[2]+'</p><button onclick="chapter='+(parseInt(l[0])-1)+';start(5);scrollTo(0,0)">Открыть главу</button></details>').join(''):'')||'Ничего не найдено'}
+function atlas(){
+ out.innerHTML='<h2>Шкалы и диагностические критерии</h2><p>Назначение, баллы, пороги и интерпретация.</p><input aria-label="Поиск шкалы" placeholder="Поиск по названию, заболеванию или критерию" oninput="filterScale(this.value)"><div id=matches></div>'
+ filterScale('')
+}
+function filterScale(value){
+ const detailed=detailMatches('scales',value).filter(s=>!classificationIds.has(s.id))
+ const term=value.trim().toLowerCase()
+ const quick=scales.filter(s=>!isClassification(s)&&(s.title+s.note+s.body).toLowerCase().includes(term))
+ matches.innerHTML=detailed.map(detailCard).join('')+quick.map(s=>panel(s)).join('')+
+   (detailed.length?detailSources('scales'):'')||'Совпадений нет'
+}
