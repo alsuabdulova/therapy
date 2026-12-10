@@ -46,8 +46,8 @@ function filterClassifications(query){
     }).join('')
     const panels=scales.filter(s=>isClassification(s)&&s.ids.some(n=>numbers.includes(n)))
     const detailed=detailData.scales.filter(s=>classificationIds.has(s.id)&&s.ids.some(n=>numbers.includes(n)))
-    const content=variants+detailed.map(detailCard).join('')+panels.map(s=>panel(s)).join('')
-    return (title+content).toLowerCase().includes(term)?'<details><summary>'+title+'</summary>'+content+'</details>':''
+    const content=variants+detailed.map(detailCard).join('')+distinctScalePanels(panels,detailed).map(s=>panel(s)).join('')
+    return (title+content).toLowerCase().includes(term)?'<details><summary>'+title+'</summary>'+uniqueBlocks(content)+'</details>':''
   }).join('')||'Совпадений нет'
 }
 function openTheory(index){

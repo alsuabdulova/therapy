@@ -28,6 +28,5 @@ function filterScale(value){
  const detailed=detailMatches('scales',value).filter(s=>!classificationIds.has(s.id))
  const term=value.trim().toLowerCase()
  const quick=scales.filter(s=>!isClassification(s)&&(s.title+s.note+s.body).toLowerCase().includes(term))
- matches.innerHTML=detailed.map(detailCard).join('')+quick.map(s=>panel(s)).join('')+
-   (detailed.length?detailSources('scales'):'')||'Совпадений нет'
+ matches.innerHTML=detailed.map(detailCard).join('')+distinctScalePanels(quick,detailed).map(s=>panel(s)).join('')||'Совпадений нет'
 }

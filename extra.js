@@ -53,10 +53,7 @@ let l=lesson(i),others=lessons.filter(x=>x!==l)
 let q=(tag,title,k,e)=>{let o=mix([l,...mix(others).slice(0,3)]).map(x=>x[k]);return {tag,q:title,o,a:o.indexOf(l[k]),e}}
 test=[q('Клиническая задача',l[5],1,l[6]),q('Классификация','Какая система оценки подходит к теме «'+l[1]+'»?',2,l[2]),q('Диагноз','Какие элементы нужно отразить в этом случае? '+l[5],3,l[4]),q('Диагностический поиск',l[5]+' Выберите соответствующий план обследования.',6,l[6])]
 if(i<3)test.push(...original)
-let ids=({0:[8,11,12],1:[8,11,12,13],2:[11,12,13],3:[8,9,10],4:[8,9],7:[8,9,10],18:[11,12,13],26:[0,1,2,3,4,5,6,7],27:[0,1,2,3,4,5,6,7]})[i]||[]
-for(let j of ids){let [n,t,s,d,f,h]=drugs[j],v=s+' мг → '+d+' мг, затем '+f+' приём(а) в сутки',o=mix([v,...mix(drugs.filter(x=>x[0]!=n)).map(x=>x[2]+' мг → '+x[3]+' мг, затем '+x[4]+' приём(а) в сутки').filter((x,k,a)=>x!==v&&a.indexOf(x)===k).slice(0,3)]);test.push({tag:'Дозировки',q:n+' · '+t+'. Выберите первую и последующую разовую дозу и кратность поддерживающего приёма.',o,a:o.indexOf(v),e:n+' — '+v+'. '+h})}
+const existing = new Set(test.map(item=>plainAnswer(item.q).toLowerCase()))
+test.push(...recallItems(i).filter(item=>!existing.has(plainAnswer(item.q).toLowerCase())))
 at=score=0
 }
-function quiz(){let x=test[at];if(!x)return '<h3>Результат · '+score+' из '+test.length+'</h3><button onclick="build(chapter);showTest()">Пройти ещё раз</button>';return '<small>'+x.tag+' · '+(at+1)+' / '+test.length+' · Верно '+score+'</small><progress max="'+test.length+'" value="'+at+'"></progress><h4>'+x.q+'</h4>'+x.o.map((v,j)=>'<label><input type=radio name=pick value='+j+'>'+v+'</label>').join('')+'<p id=feedback aria-live=polite></p><button class=go onclick="checkTest(this)">Проверить</button> <button onclick="build(chapter);showTest()">Сначала</button>'}
-function showTest(){mcbody.innerHTML=quiz();mcbody.scrollIntoView({block:'start'})}
-function checkTest(btn){let r=mcbody.querySelector(':checked');if(!r){feedback.textContent='Выберите один ответ.';return}let x=test[at],ok=+r.value===x.a;score+=Number(ok);mcbody.querySelectorAll('input').forEach((el,j)=>{el.disabled=true;if(j===x.a||el.checked)el.parentNode.style.background=j===x.a?'#d7f5e6':'#ffe3df'});feedback.innerHTML='<b>'+(ok?'Верно':'Нужно повторить')+' · '+score+' из '+(at+1)+'</b><p>'+x.e+'</p>';btn.textContent=at===test.length-1?'Результат':'Следующий вопрос →';btn.onclick=()=>{at++;showTest()}}
